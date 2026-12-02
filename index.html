@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OUGH Coach – app de prononciation</title>
+<style>
+:root{--felt:#1d4a3a;--felt2:#143529;--iv:#fbf8f0;--ink:#1b1b1b;--red:#b3261e;--gold:#d8b45a;--ok:#2e7d32;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{color-scheme:dark}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 15%,var(--felt),var(--felt2));color:var(--iv);font:16px/1.5 Georgia,"Times New Roman",serif}
+main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:1.35rem;margin:0}
+button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.opt2 button{background:#ffffff1a;border:1px solid #ffffff55;color:var(--iv);padding:4px 10px;border-radius:8px;font-size:.85rem}
+.opt2 button[aria-pressed=true]{background:var(--iv);color:var(--felt2)}
+nav{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;justify-content:center}
+nav button{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:7px 14px;border-radius:20px}
+nav button[aria-selected=true]{background:var(--gold);color:var(--felt2);font-weight:bold}
+.card,.panel{background:var(--iv);color:var(--ink);border-radius:16px;box-shadow:0 6px 18px #0006;padding:22px 20px}
+.card{min-height:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}
+.lvl{position:absolute;top:12px;left:16px;font-size:.8rem;color:#777}
+.w{font-size:2.5rem;font-weight:bold;margin:0;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.ipa{color:#555;margin:2px 0}.lb{margin:14px 0 0;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#8a96ab}
+.sm{font-size:1.5rem;color:var(--red);font-weight:bold;margin:2px 0}
+.fr{font-size:1.7rem;font-weight:bold;margin:0}.kd{font-size:.85rem;color:#666;margin:0 0 10px}
+.fm{background:#f0ead8;border-radius:8px;padding:6px 12px;margin:0 0 10px;font-size:.9rem}
+.ex{margin:0;font-style:italic}.exp{color:var(--red);font-weight:bold;margin:2px 0;font-size:.95rem}.exf{color:#555;font-size:.9rem;margin:0}
+.spk{display:inline-flex;align-items:center;background:#d62828;color:#fff;border:0;border-radius:10px;padding:5px 10px;box-shadow:0 3px 0 #a31d1d;vertical-align:middle}
+.spk b{display:inline-flex;gap:2px;margin-left:6px}.spk i{width:4px;height:4px;border-radius:50%;background:#fff;opacity:.6}
+.spk.on i{animation:bl .9s infinite}.spk.on i:nth-child(2){animation-delay:.15s}.spk.on i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:1;transform:translateY(-2px)}}
+.row{display:flex;gap:10px;margin-top:14px;justify-content:center}
+.btn{background:var(--felt2);color:var(--iv);border:0;border-radius:10px;padding:10px 18px}
+.btn.g{background:var(--ok)}.btn.r{background:var(--red)}.btn.o{background:#ffffff1a;border:1px solid #ffffff55}
+.q{font-weight:bold;margin:0 0 12px}.opts{display:grid;gap:8px}
+.op{text-align:left;background:#fff;border:2px solid #cfc7ae;border-radius:10px;padding:10px 12px;color:var(--ink);font-size:1rem}
+.op.good{border-color:var(--ok);background:#e6f4e7}.op.bad{border-color:var(--red);background:#fbe7e5}
+.fb{margin:12px 0 0;min-height:1.5em}
+input[type=text]{font:inherit;padding:8px 10px;border:2px solid #cfc7ae;border-radius:8px;width:170px;max-width:100%}
+.prog{height:6px;background:#0002;border-radius:3px;margin-bottom:14px}.prog i{display:block;height:100%;background:var(--gold);border-radius:3px}
+.score{font-size:2.2rem;font-weight:bold;text-align:center;margin:6px 0}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0}.bar span{width:110px;font-size:.9rem}.bar div{flex:1;height:14px;background:#0002;border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--felt)}
+@media (prefers-reduced-motion:reduce){.spk.on i{animation:none;opacity:1}}
+</style></head><body><main>
+<header><h1>🃏 OUGH Coach</h1><div class="opt2"><button id="acc">Accent US</button> <button id="slow" aria-pressed="false">Lent</button></div></header>
+<nav role="tablist"></nav><div id="view"></div>
+</main>
+<script>
+var D=[
+["tough","/tʌf/","teuf","dur, coriace","adjectif","","It was a tough day.","Ce fut une journée dure.","♥"],
+["rough","/rʌf/","reuf","rugueux, brutal","adjectif","","The sea is rough.","La mer est agitée.","♥"],
+["enough","/ɪˈnʌf/","i-NEUF","assez, suffisant","adverbe","","I have enough time.","J’ai assez de temps.","♥"],
+["cough","/kɔːf/","côf","tousser (verbe) ; toux (nom)","verbe","cough – coughed – coughed","I cough every morning.","Je tousse tous les matins.","♣"],
+["through","/θruː/","throu","à travers, par","préposition","","We walked through the park.","Nous avons traversé le parc.","♦"],
+["though","/ðoʊ/","dho","bien que, pourtant","conjonction","","Though it rained, we left.","Bien qu’il pleuve, nous sommes partis.","♦"],
+["dough","/doʊ/","do","pâte (à pain)","nom","","The dough must rest.","La pâte doit reposer.","♦"],
+["think","/θɪŋk/","think","penser","verbe","think – thought – thought","I think so.","Je le pense.","♠"],
+["thought","/θɔːt/","thôt","pensé (passé de think) ; pensée","verbe","think – thought – thought","I thought about you.","J’ai pensé à toi.","♠"],
+["buy","/baɪ/","baï","acheter","verbe","buy – bought – bought","I buy bread daily.","J’achète du pain chaque jour.","♠"],
+["bought","/bɔːt/","bôt","acheté (passé de buy)","verbe","buy – bought – bought","She bought a car.","Elle a acheté une voiture.","♠"],
+["bring","/brɪŋ/","bring","apporter, amener","verbe","bring – brought – brought","Bring your book.","Apporte ton livre.","♠"],
+["brought","/brɔːt/","brôt","apporté (passé de bring)","verbe","bring – brought – brought","He brought flowers.","Il a apporté des fleurs.","♠"],
+["fight","/faɪt/","faït","se battre, lutter","verbe","fight – fought – fought","They fight for peace.","Ils luttent pour la paix.","♠"],
+["fought","/fɔːt/","fôt","battu (passé de fight)","verbe","fight – fought – fought","We fought hard.","Nous nous sommes battus durement.","♠"],
+["seek","/siːk/","sîk","chercher, rechercher","verbe","seek – sought – sought","They seek answers.","Ils cherchent des réponses.","♠"],
+["sought","/sɔːt/","sôt","cherché (passé de seek)","verbe","seek – sought – sought","He sought advice.","Il a demandé conseil.","♠"],
+["ought to","/ɔːt tuː/","ÔT-tou","devoir (conseil)","verbe modal","","You ought to rest.","Tu devrais te reposer.","♠"],
+["plough","/plaʊ/","plao","labourer ; charrue","verbe","plough – ploughed – ploughed","He ploughs the field.","Il laboure le champ.","♣"],
+["drought","/draʊt/","draot","sécheresse","nom","","The drought lasted a year.","La sécheresse a duré un an.","♣"],
+["thorough","/ˈθɜːroʊ/","THEU-ro","minutieux, approfondi","adjectif","","A thorough check.","Un contrôle minutieux.","♣"],
+["teach","/tiːtʃ/","tîtch","enseigner","verbe irrégulier","teach – taught – taught<br>« tîtch – tôt – tôt »","She teaches English.","Elle enseigne l’anglais.","♠"],
+["catch","/kætʃ/","catch","attraper","verbe irrégulier","catch – caught – caught<br>« catch – côt – côt »","I caught the bus.","J’ai attrapé le bus.","♠"],
+["go","/ɡoʊ/","go","aller","verbe irrégulier","go – went – gone<br>« go – ouènt – gonn »","I go to school.","Je vais à l’école.","♣"],
+["see","/siː/","sî","voir","verbe irrégulier","see – saw – seen<br>« sî – sô – sîn »","I see a bird.","Je vois un oiseau.","♣"],
+["take","/teɪk/","tèïk","prendre","verbe irrégulier","take – took – taken<br>« tèïk – touk – tèïkeun »","Take a seat.","Prenez place.","♣"],
+["give","/ɡɪv/","guiv","donner","verbe irrégulier","give – gave – given<br>« guiv – guèïv – guiveun »","Give me a hand.","Donne-moi un coup de main.","♣"],
+["know","/noʊ/","nô","savoir, connaître","verbe irrégulier","know – knew – known<br>« nô – niou – nône »","I know him.","Je le connais.","♣"],
+["write","/raɪt/","raït","écrire","verbe irrégulier","write – wrote – written<br>« raït – rô-ut – ritteun »","Write your name.","Écris ton nom.","♣"],
+["speak","/spiːk/","spîk","parler","verbe irrégulier","speak – spoke – spoken<br>« spîk – spôk – spôkeun »","Do you speak English?","Parlez-vous anglais ?","♣"],
+["eat","/iːt/","ît","manger","verbe irrégulier","eat – ate – eaten<br>« ît – èït – îteun »","We eat at noon.","Nous mangeons à midi.","♣"],
+["drink","/drɪŋk/","drink","boire","verbe irrégulier","drink – drank – drunk<br>« drink – dranc – dreunk »","Drink some water.","Bois de l’eau.","♣"]
+];
+var SP={"tough":"it ouoz eu teuf dèï","rough":"dheu sî iz reuf","enough":"aï hav i-NEUF taïm","cough":"aï côf È-vri MÔR-ning","through":"oui ouôkt throu dheu parc","though":"dho it rèïnd, oui lèft","dough":"dheu do meust rèst","think":"aï think so","thought":"aï thôt a-BAOT iou","buy":"aï baï brèd DÈÏ-li","bought":"chî bôt eu car","bring":"bring iôr bouk","brought":"hî brôt FLAO-eurz","fight":"dhèï faït fôr pîs","fought":"oui fôt hard","seek":"dhèï sîk AN-seurz","sought":"hî sôt ad-VAÏS","ought to":"iou ôt tou rèst","plough":"hî plaoz dheu fîld","drought":"dheu draot LAS-ted eu ïr","thorough":"eu THEU-ro tchèk","teach":"chî TÎ-tchiz IN-glich","catch":"aï côt dheu beus","go":"aï go tou skoul","see":"aï sî eu beurd","take":"tèïk eu sît","give":"guiv mî eu hand","know":"aï nô him","write":"raït iôr nèïm","speak":"dou iou spîk IN-glich","eat":"oui ît at noun","drink":"drink seum OUÔ-reur"};
+var $=function(i){return document.getElementById(i)},V=$("view");
+var acc="en-US",slow=false,S={box:{},best:0};
+try{var s0=JSON.parse(localStorage.getItem("ough")||"{}");if(s0.box)S=s0}catch(e){}
+function save(){try{localStorage.setItem("ough",JSON.stringify(S))}catch(e){}}
+function bx(w){return S.box[w]||0}
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function shuf(a){return a.slice().sort(function(){return Math.random()-.5})}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function norm(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z]/g,"")}
+function say(t,b){if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=acc;u.rate=slow?.55:.9;
+ var v=speechSynthesis.getVoices().filter(function(x){return x.lang.replace("_","-")==acc})[0];if(v)u.voice=v;
+ if(b){b.classList.add("on");u.onend=u.onerror=function(){b.classList.remove("on")}}speechSynthesis.speak(u)}
+function spk(t){return '<button class="spk" data-s="'+esc(t)+'" aria-label="Écouter"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><b><i></i><i></i><i></i></b></button>'}
+document.addEventListener("click",function(e){var b=e.target.closest(".spk");if(b)say(b.dataset.s,b)});
+$("acc").onclick=function(){acc=acc=="en-US"?"en-GB":"en-US";this.textContent="Accent "+(acc=="en-US"?"US":"UK")};
+$("slow").onclick=function(){slow=!slow;this.setAttribute("aria-pressed",slow)};
+function upd(c,ok){S.box[c[0]]=ok?Math.min(3,bx(c[0])+1):0;save()}
+var T=[["Réviser",rev],["Quiz",quiz],["Mémoire",mem],["Progrès",prog]];
+T.forEach(function(t,i){var b=document.createElement("button");b.textContent=t[0];b.id="t"+i;b.setAttribute("role","tab");b.onclick=function(){go(i)};document.querySelector("nav").appendChild(b)});
+function go(i){T.forEach(function(t,j){$("t"+j).setAttribute("aria-selected",i==j)});T[i][1]()}
+// Réviser
+var cur=null,fl=false;
+function rev(){var o=D.filter(function(c){return c!=cur}),m=Math.min.apply(null,o.map(function(c){return bx(c[0])}));
+ cur=rnd(o.filter(function(c){return bx(c[0])==m}));fl=false;dr()}
+function dr(){var c=cur,l=bx(c[0]),h='<div class="card"><span class="lvl">Niveau '+"●".repeat(l)+"○".repeat(3-l)+'</span>';
+ if(!fl)h+='<p class="w">'+esc(c[0])+spk(c[0])+'</p><p class="lb">Se prononce</p><p class="sm">'+esc(c[2])+'</p>';
+ else h+='<p class="fr">'+esc(c[3])+'</p><p class="kd">'+esc(c[4])+'</p>'+(c[5]?'<p class="fm">'+c[5]+'</p>':'')+'<p class="ex">'+esc(c[6])+' '+spk(c[6])+'</p><p class="exp">'+esc(SP[c[0]]||"")+'</p><p class="exf">'+esc(c[7])+'</p>';
+ h+='</div><div class="row">'+(fl?'<button class="btn r" id="no">À revoir</button><button class="btn g" id="yes">Je savais</button>':'<button class="btn" id="fp">Retourner</button>')+'</div>';
+ V.innerHTML=h;
+ if(fl){$("no").onclick=function(){upd(c,0);rev()};$("yes").onclick=function(){upd(c,1);rev()}}else $("fp").onclick=flip;
+ V.firstChild.onclick=function(e){if(!e.target.closest(".spk"))flip()}}
+function flip(){fl=!fl;dr()}
+// Quiz
+var Qs,qi,sc,qd;
+function opts(c,f){var o=[c],v=[f(c)];shuf(D).forEach(function(x){if(o.length<4&&v.indexOf(f(x))<0){o.push(x);v.push(f(x))}});return shuf(o)}
+function quiz(){Qs=[];shuf(D).slice(0,10).forEach(function(c){var t=rnd([0,1,2]),f=[function(x){return x[2]},function(x){return x[3]},function(x){return x[0]}][t];
+ Qs.push({c:c,t:t,f:f,o:opts(c,f)})});qi=0;sc=0;qs()}
+function qs(){if(qi>=Qs.length){if(sc>S.best){S.best=sc;save()}
+  V.innerHTML='<div class="panel"><p class="q">Résultat</p><p class="score">'+sc+' / '+Qs.length+'</p><p style="text-align:center">Meilleur score : '+S.best+' / 10</p><div class="row"><button class="btn" id="rp">Rejouer</button></div></div>';$("rp").onclick=quiz;return}
+ var q=Qs[qi],c=q.c;qd=false;
+ var tx=q.t==0?'Comment se prononce <b>'+esc(c[0])+'</b> ?':q.t==1?'Que veut dire <b>'+esc(c[0])+'</b> ?':'Écoutez, puis choisissez le mot :';
+ var h='<div class="panel"><div class="prog"><i style="width:'+qi/Qs.length*100+'%"></i></div><p class="q">'+(qi+1)+'/'+Qs.length+' – '+tx+(q.t==2?' '+spk(c[0]):'')+'</p><div class="opts">';
+ q.o.forEach(function(x,i){h+='<button class="op" data-i="'+i+'">'+esc(q.f(x))+'</button>'});
+ V.innerHTML=h+'</div><p class="fb" id="fb" aria-live="polite"></p><div class="row"><button class="btn" id="nx" hidden>Suivante</button></div></div>';
+ [].forEach.call(V.querySelectorAll(".op"),function(b){b.onclick=function(){if(qd)return;qd=true;var x=q.o[+b.dataset.i],ok=x==c;if(ok)sc++;upd(c,ok);
+  b.classList.add(ok?"good":"bad");if(!ok)V.querySelectorAll(".op")[q.o.indexOf(c)].classList.add("good");
+  $("fb").textContent=(ok?"Correct. ":"Pas tout à fait. ")+c[0]+" "+c[2]+" – "+c[3];
+  $("nx").hidden=false;$("nx").onclick=function(){qi++;qs()}}})}
+// Mémoire
+var ml,mi,ms,md;
+function mem(){ml=shuf(D).slice(0,10);mi=0;ms=0;mh()}
+function mh(){if(mi>=ml.length){V.innerHTML='<div class="panel"><p class="q">Résultat</p><p class="score">'+ms+' / '+ml.length+'</p><div class="row"><button class="btn" id="rp">Rejouer</button></div></div>';$("rp").onclick=mem;return}
+ var c=ml[mi];md=false;
+ V.innerHTML='<div class="panel"><div class="prog"><i style="width:'+mi/ml.length*100+'%"></i></div><p class="q">'+(mi+1)+'/'+ml.length+' – Écrivez la prononciation de <span style="font-size:1.6rem">'+esc(c[0])+'</span> ('+esc(c[3].split(";")[0])+') '+spk(c[0])+'</p><p style="margin:0 0 10px;font-size:.9rem">Écrivez-la comme en français, par exemple « teuf ».</p><input type="text" id="mi" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Prononciation"> <button class="btn" id="mv">Vérifier</button><p class="fb" id="fb" aria-live="polite"></p><div class="row"><button class="btn o" id="mj" hidden style="color:#1b1b1b;border-color:#1b1b1b">Compter juste</button><button class="btn" id="mn" hidden>Suivante</button></div></div>';
+ $("mi").onkeydown=function(e){if(e.key=="Enter")$("mv").click()};
+ $("mv").onclick=function(){if(md)return;md=true;var ok=norm($("mi").value)==norm(c[2]);if(ok)ms++;upd(c,ok);
+  $("fb").textContent=(ok?"Correct : ":"Réponse attendue : ")+c[2];
+  if(!ok){$("mj").hidden=false;$("mj").onclick=function(){ms++;upd(c,1);this.hidden=true}}
+  $("mn").hidden=false;$("mn").onclick=function(){mi++;mh()};say(c[0])}}
+// Progrès
+function prog(){var n=[0,0,0,0];D.forEach(function(c){n[bx(c[0])]++});var L=["Nouveau / à revoir","En cours","Bien connu","Maîtrisé"];
+ var h='<div class="panel"><p class="q">Votre progression</p>';
+ n.forEach(function(v,i){h+='<div class="bar"><span>'+L[i]+'</span><div><i style="width:'+v/D.length*100+'%"></i></div><b>'+v+'</b></div>'});
+ h+='<p>Mots maîtrisés : <b>'+n[3]+' / '+D.length+'</b><br>Meilleur score au quiz : <b>'+S.best+' / 10</b></p><p style="font-size:.85rem;color:#666">Votre progression est enregistrée sur cet appareil.</p><div class="row"><button class="btn r" id="rs">Tout réinitialiser</button></div></div>';
+ V.innerHTML=h;$("rs").onclick=function(){if(confirm("Effacer toute la progression ?")){S={box:{},best:0};save();prog()}}}
+go(0);
+</script></body></html>
